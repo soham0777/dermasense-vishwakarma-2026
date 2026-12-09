@@ -70,7 +70,8 @@ static void print_r(double r) {
 
 static void beacon_begin() {
   if (!cfg::BLE_ENABLED) return;
-  if (!BLEDevice::init(cfg::BLE_NAME)) return;
+  BLEDevice::init(cfg::BLE_NAME);   // returns void on core 3.x
+  if (!BLEDevice::getInitialized()) return;
   adv = BLEDevice::getAdvertising();
   adv->setMinInterval(cfg::BLE_ADV_INTERVAL);
   adv->setMaxInterval(cfg::BLE_ADV_INTERVAL);
