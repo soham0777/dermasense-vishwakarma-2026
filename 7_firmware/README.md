@@ -22,6 +22,8 @@
 
 ## Build and flash
 
+Needs the **ESP32 Arduino core 3.x** (`esp32:esp32` 3.1 or later). Core 4.0 replaced the BLE API (`BLEDevice` became the global `BLE` object, see its `MIGRATION.md`), so this sketch does not compile on 4.0 yet. To pin it: `arduino-cli core install esp32:esp32@3.3.5`.
+
 ```bash
 arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc reader_v0_1
 ```
