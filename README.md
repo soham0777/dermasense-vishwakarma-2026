@@ -81,6 +81,19 @@ stateDiagram-v2
 | 🔴 **CHECK** | red, blinking | Look: the line wet before the centre (leak or misplaced strip) |
 | ⛔ **FAULT** | red | The strip or reader has a problem; never shown as OK |
 
+### Watch the reader decide
+
+<p align="center"><img src="docs/assets/zone_simulation.gif" width="760" alt="Animation: a wet patch spreads across a dressing pad. Zone C turns wet, then zone A, and the reader goes from OK to CHANGE. A second dressing leaks sideways onto zone A first and the reader shows CHECK. Then the clamp comes off and it shows FAULT."></p>
+
+<sub>The decisions come from [`zone_logic.h`](7_firmware/reader_v0_1/zone_logic.h), ported line by line in [`7_firmware/tools/zone_sim.py`](7_firmware/tools/zone_sim.py). `--check` re-runs all 10 zone and state asserts from [`zone_logic_tests.h`](7_firmware/reader_v0_1/zone_logic_tests.h) against the port. **The readings, pad geometry and timing are illustrative** (wet about 10 kΩ, dry about 2 MΩ, as calculated in [`calc_readout_report.md`](6_electronics/calc_readout_report.md)); experiments E2 and E4 will replace them with measurements.</sub>
+
+What the simulation shows:
+
+- **A single bad reading changes nothing.** One dry spike on zone A, right as it turns wet, restarts the 3-scan count. CHANGE arrives two scans later, not never and not early.
+- **The 100–300 kΩ band holds the state.** A reading drifting inside the band is no evidence either way, so a drying edge does not flicker the LED.
+- **The order of wetting matters.** A front that reaches the change line from the centre gives CHANGE. Fluid that reaches the line first, from the side, gives CHECK, because that pattern means a leak or a misplaced strip.
+- **FAULT freezes the zones.** While the clamp is off, the zones are not updated, so a loose contact can never be read as a dry, healthy dressing.
+
 ## ⚙️ How it works
 
 ```mermaid
@@ -143,6 +156,7 @@ flowchart LR
 | Netlist ↔ firmware ↔ strip pads | ✅ **0 mismatches** | Design consistency |
 | Firmware build (ESP32-C3) | ✅ **0 warnings**, 49 % of flash | ⏳ **Never run on a board** |
 | Firmware tests | ✅ **23** compile-time + **16** PC tests | Software only |
+| Zone-logic simulation | ✅ port matches all **10** zone and state asserts | Illustrative readings, not measured |
 
 **Still to do:**
 - ⏳ Run the laser experiment E2.
