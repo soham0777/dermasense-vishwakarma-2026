@@ -1,7 +1,7 @@
 # 7_firmware: minimum two-zone reader v0.1
 
 **Status:**
-- Compiles for ESP32-C3 with 0 warnings (650,349 bytes, 49 % of flash); its 23 compile-time tests pass.
+- Compiles for ESP32-C3 on ESP32 Arduino core 3.3.5 (674,478 bytes, 51 % of flash); its 23 compile-time tests pass.
 - **Not yet run on hardware.** Next is `BENCH_TEST.md` with known resistors.
 - Logs over USB, and **broadcasts the state over Bluetooth LE** so a phone can see it without a cable (added 19 Oct; not yet tried on hardware).
 
@@ -21,6 +21,8 @@
 | `BENCH_TEST.md`, `bench_test.csv` | Acceptance test with known resistors, and its record |
 
 ## Build and flash
+
+Needs the **ESP32 Arduino core 3.x** (checked with `esp32:esp32` 3.3.5). Core 4.0 replaced the BLE API (`BLEDevice` became the global `BLE` object, see its `MIGRATION.md`), so this sketch does not compile on 4.0 yet. To pin it: `arduino-cli core install esp32:esp32@3.3.5`.
 
 ```bash
 arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc reader_v0_1
